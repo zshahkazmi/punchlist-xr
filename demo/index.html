@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PunchList XR — Walk the house. Pin the defect. Prove the fix.</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f1420;color:#eef2f8}
+main{max-width:960px;margin:auto;padding:24px}
+.room{position:relative;height:380px;background:linear-gradient(#2a3550,#1a2236);border-radius:16px;overflow:hidden}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;cursor:pointer;color:#fff;font-weight:700}
+.SAFETY{background:#e5484d}.MAJOR{background:#f76b15}.MINOR{background:#ffb224}.COSMETIC{background:#46a758}
+.card{background:#1a2236;border-radius:12px;padding:16px;margin-top:16px}
+button,select,input{padding:9px 12px;border-radius:8px;border:0;margin:4px}
+button{background:#4f7cff;color:#fff;cursor:pointer}
+.verdict{font-size:20px;font-weight:700}
+</style></head><body><main>
+<h1>PunchList XR</h1><p>Walk the house. Pin the defect. Prove the fix. <em>Web companion demo — seeded data. The real app is spatial: pins stand in the room in a PICO headset.</em></p>
+<div class="room" id="room"></div>
+<div class="card" id="detail">Click a pin.</div>
+<div class="card"><h3>Add defect</h3>
+<input id="title" placeholder="Defect title">
+<select id="trade"><option>TILING</option><option>PAINTING</option><option>ELECTRICAL</option><option>PLUMBING</option><option>CARPENTRY</option></select>
+<select id="sev"><option>COSMETIC</option><option>MINOR</option><option>MAJOR</option><option>SAFETY</option></select>
+<button onclick="addDefect()">Pin it</button></div>
+<div class="card verdict" id="summary"></div>
+<script>
+let defects=[
+{id:1,title:'Cracked tile by shower',room:'Bathroom',trade:'TILING',sev:'MAJOR',status:'OPEN',x:20,y:60,proof:false},
+{id:2,title:'Paint drip on skirting',room:'Living room',trade:'PAINTING',sev:'COSMETIC',status:'OPEN',x:55,y:78,proof:false},
+{id:3,title:'Exposed wire near socket',room:'Kitchen',trade:'ELECTRICAL',sev:'SAFETY',status:'OPEN',x:80,y:45,proof:false}];
+let sel=null;
+function render(){
+ const room=document.getElementById('room');room.innerHTML='';
+ defects.forEach(d=>{const b=document.createElement('button');b.className='pin '+d.sev;
+  b.style.left=d.x+'%';b.style.top=d.y+'%';b.textContent='!';b.title=d.title;
+  b.onclick=()=>{sel=d;show()};room.appendChild(b)});
+ const c=s=>defects.filter(d=>d.status===s).length;
+ document.getElementById('summary').textContent=
+  `Open ${c('OPEN')} · Assigned ${c('ASSIGNED')} · Claimed ${c('FIX_CLAIMED')} · Verified ${c('VERIFIED_FIXED')} · Rejected ${c('REJECTED')}`;
+}
+function show(){const d=sel;document.getElementById('detail').innerHTML=
+ `<h3>${d.title}</h3><p>${d.room} · ${d.trade} · ${d.sev} · <b>${d.status}</b></p>
+  <button onclick="assign()">Assign to ${d.trade}</button>
+  <label><input type="checkbox" id="proof"> After-photo proof attached</label>
+  <button onclick="claim()">Claim fixed</button> <button onclick="verify()">Verify</button>`}
+function assign(){sel.status='ASSIGNED';render();show()}
+function claim(){sel.proof=document.getElementById('proof').checked;sel.status='FIX_CLAIMED';render();show()}
+function verify(){sel.status=sel.proof?'VERIFIED_FIXED':'REJECTED';render();show()}
+function addDefect(){const t=document.getElementById('title').value.trim();if(!t)return;
+ defects.push({id:Date.now(),title:t,room:'Room',trade:document.getElementById('trade').value,
+ sev:document.getElementById('sev').value,status:'OPEN',x:10+Math.random()*80,y:20+Math.random()*60,proof:false});
+ render()}
+render();
+</script></main></body></html>
